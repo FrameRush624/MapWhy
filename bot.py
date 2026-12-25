@@ -125,16 +125,31 @@ Do not provide sources from memory. Include at least two real source URLs return
 """
     payload = {
         "contents": [{"parts": [{"text": prompt}]}],
-        "tools": [{"google_search": {}}],
+        "tools": [{"googleSearch": {}}],
         "generationConfig": {"temperature": 0.55, "responseMimeType": "application/json"}
     }
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent"
     response = SESSION.post(url, params={"key": GEMINI_KEY}, json=payload, timeout=180)
     response.raise_for_status()
     body = response.json()
-    parts = body.get("candidates", [{}])[0].get("content", {}).get("parts", [])
+    candidate = body.get("candidates", [{}])[0]
+    parts = candidate.get("content", {}).get("parts", [])
     text = "".join(p.get("text", "") for p in parts if p.get("text"))
     data = parse_json(text)
+    # Only accept source URLs actually returned in Gemini Google Search grounding metadata.
+    metadata = candidate.get("groundingMetadata", {})
+    grounded = []
+    for chunk in metadata.get("groundingChunks", []):
+        web = chunk.get("web", {})
+        uri = web.get("uri", "")
+        if uri.startswith("https://"):
+            grounded.append({
+                "title": web.get("title") or "Verified web source",
+                "url": uri,
+                "publisher": urlparse(uri).netloc,
+                "supports": "Returned by Google Search grounding for this episode."
+            })
+    data["sources"] = grounded
     validate_story(data, state)
     return data
 
@@ -244,6 +259,8 @@ def render_map_image(world, data, index, output):
     ax.axis("off")
     fig.text(0.07, 0.94, "MAPWHY", color="#f5b84b", fontsize=17, weight="bold")
     fig.text(0.07, 0.905, data["title"][:48], color="white", fontsize=13, weight="bold", wrap=True)
+    fig.text(0.07, 0.105, str(data["scenes"][index].get("caption", ""))[:75],
+             color="#f5b84b", fontsize=11, weight="bold")
     fig.text(0.07, 0.055, f"{data['place_name']}  •  {data['country_name']}",
              color="#c5d4df", fontsize=9)
     fig.savefig(output, facecolor=fig.get_facecolor(), dpi=180)
