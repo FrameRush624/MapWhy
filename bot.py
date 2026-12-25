@@ -70,6 +70,8 @@ def parse_json(text):
 
 
 def research_story(state, episode):
+    strategy = json.loads(STRATEGY_FILE.read_text(encoding="utf-8"))
+    category_list = ", ".join(strategy.get("categories", CATEGORIES))
     recent = "\n".join(
         f"- {x.get('title','')} ({x.get('topic','')})"
         for x in state.get("history", [])[-80:]
@@ -87,7 +89,7 @@ If evidence is mixed or a border is disputed, explain the uncertainty accurately
 Avoid topics in this recent history:
 {recent}
 
-Choose a fresh topic and vary region/category. This is episode {episode}.
+Choose a fresh topic from these categories: {category_list}. Vary region/category. This is episode {episode}.
 The script must be 75-115 spoken English words, suitable for about 30-50 seconds.
 Start with a sharp curiosity hook. Explain one central reason in clear everyday English.
 Do not begin with "Did you know". No generic filler, no fabricated quotes, no fake statistics.
