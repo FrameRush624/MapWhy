@@ -5,6 +5,12 @@ on:
     # Eight independent runs per day, every three hours (UTC).
     - cron: "0 0,3,6,9,12,15,18,21 * * *"
   workflow_dispatch:
+    inputs:
+      upload:
+        description: "Publish this manual test to YouTube (scheduled runs publish automatically)"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -18,7 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
-      UPLOAD: "0"
+      UPLOAD: ${{ github.event_name == 'schedule' && '1' || (inputs.upload == true && '1' || '0') }}
       PYTHONUNBUFFERED: "1"
     steps:
       - name: Checkout MapWhy
