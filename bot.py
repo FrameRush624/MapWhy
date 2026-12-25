@@ -21,7 +21,15 @@ WORK = ROOT / "work"
 STATE_FILE = ROOT / "state.json"
 STRATEGY_FILE = ROOT / "content" / "channel_strategy.json"
 GEMINI_KEY = os.environ["GEMINI_API_KEY"]
-MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash")
+# Try the economical Flash-Lite models first; fall back to stronger Flash models.
+# 2.5 models are intentionally excluded because they reached retirement in 2026.
+MODELS = [
+    "gemini-3.5-flash-lite",
+    "gemini-3.1-flash-lite",
+    "gemini-3.8-flash",
+    "gemini-3.5-flash",
+]
+GEMINI_TOTAL_SECONDS = 600
 UPLOAD = os.environ.get("UPLOAD", "0").strip() == "1"
 VOICE = os.environ.get("VOICE", "en-US-GuyNeural")
 WIDTH, HEIGHT = 1080, 1920
@@ -128,32 +136,80 @@ Do not provide sources from memory. Include at least two real source URLs return
     payload = {
         "contents": [{"parts": [{"text": prompt}]}],
         "tools": [{"googleSearch": {}}],
-        "generationConfig": {"temperature": 0.55}
+        "generationConfig": {
+            "temperature": 0.4,
+            "maxOutputTokens": 4096
+        }
     }
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent"
-    response = SESSION.post(url, params={"key": GEMINI_KEY}, json=payload, timeout=180)
-    response.raise_for_status()
-    body = response.json()
-    candidate = body.get("candidates", [{}])[0]
-    parts = candidate.get("content", {}).get("parts", [])
-    text = "".join(p.get("text", "") for p in parts if p.get("text"))
-    data = parse_json(text)
-    # Only accept source URLs actually returned in Gemini Google Search grounding metadata.
-    metadata = candidate.get("groundingMetadata", {})
-    grounded = []
-    for chunk in metadata.get("groundingChunks", []):
-        web = chunk.get("web", {})
-        uri = web.get("uri", "")
-        if uri.startswith("https://"):
-            grounded.append({
-                "title": web.get("title") or "Verified web source",
-                "url": uri,
-                "publisher": urlparse(uri).netloc,
-                "supports": "Returned by Google Search grounding for this episode."
-            })
-    data["sources"] = grounded
-    validate_story(data, state)
-    return data
+
+    # Try each model before waiting. A 429 on one model does not automatically
+    # mean every other model in the same project has exhausted its own limit.
+    started = time.time()
+    last_error = None
+    for round_no, pause in enumerate((0, 45, 90), start=1):
+        if pause:
+            if time.time() - started + pause >= GEMINI_TOTAL_SECONDS:
+                break
+            print(f"All fallback models limited; waiting {pause}s before round {round_no}.", flush=True)
+            time.sleep(pause)
+
+        for model in MODELS:
+            if time.time() - started >= GEMINI_TOTAL_SECONDS:
+                break
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+            try:
+                response = SESSION.post(
+                    url,
+                    headers={"x-goog-api-key": GEMINI_KEY},
+                    json=payload,
+                    timeout=180
+                )
+                if response.status_code == 404:
+                    print(f"Model unavailable, skipping: {model}", flush=True)
+                    last_error = RuntimeError(f"{model} returned 404")
+                    continue
+                if response.status_code in (408, 429, 500, 502, 503, 504):
+                    retry_after = response.headers.get("Retry-After")
+                    print(f"Temporary Gemini error {response.status_code} on {model}; moving to fallback.", flush=True)
+                    last_error = RuntimeError(f"{model} returned HTTP {response.status_code}: {response.text[:500]}")
+                    continue
+
+                response.raise_for_status()
+                body = response.json()
+                candidate = body.get("candidates", [{}])[0]
+                parts = candidate.get("content", {}).get("parts", [])
+                response_text = "".join(p.get("text", "") for p in parts if p.get("text"))
+                data = parse_json(response_text)
+
+                # Only accept source URLs actually returned by Google Search grounding.
+                metadata = candidate.get("groundingMetadata", {})
+                grounded = []
+                for chunk in metadata.get("groundingChunks", []):
+                    web = chunk.get("web", {})
+                    uri = web.get("uri", "")
+                    if uri.startswith("https://"):
+                        grounded.append({
+                            "title": web.get("title") or "Verified web source",
+                            "url": uri,
+                            "publisher": urlparse(uri).netloc,
+                            "supports": "Returned by Google Search grounding for this episode."
+                        })
+                data["sources"] = grounded
+                validate_story(data, state)
+                print(f"Gemini succeeded with model: {model}", flush=True)
+                return data
+            except requests.exceptions.HTTPError as exc:
+                last_error = exc
+                print(f"Gemini HTTP error on {model}: {exc}", flush=True)
+            except (requests.exceptions.Timeout, requests.exceptions.ConnectionError) as exc:
+                last_error = exc
+                print(f"Gemini network error on {model}: {type(exc).__name__}", flush=True)
+            except Exception as exc:
+                # A malformed/unverified story is not a quota failure; try another model.
+                last_error = exc
+                print(f"Gemini response rejected on {model}: {type(exc).__name__}: {exc}", flush=True)
+
+    raise RuntimeError(f"No Gemini fallback model produced a verified story: {last_error}")
 
 
 def validate_story(data, state):
@@ -407,18 +463,8 @@ def main():
     WORK.mkdir(parents=True, exist_ok=True)
     state = load_state()
     episode = int(state.get("episode", 0)) + 1
-    data = None
-    last_error = None
-    for attempt in range(4):
-        try:
-            data = research_story(state, episode)
-            break
-        except Exception as exc:
-            last_error = exc
-            print(f"Story attempt {attempt+1}/4 failed: {type(exc).__name__}: {exc}", flush=True)
-            time.sleep(min(20 * (attempt + 1), 60))
-    if data is None:
-        raise RuntimeError(f"Could not create a verified story: {last_error}")
+    # research_story now handles the full model fallback sequence and backoff.
+    data = research_story(state, episode)
 
     print(f"Episode {episode}: {data['title']}", flush=True)
     frames = render_map_scenes(data)
