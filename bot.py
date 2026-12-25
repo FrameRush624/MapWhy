@@ -82,7 +82,7 @@ def research_story(state, episode):
     category_list = ", ".join(strategy.get("categories", CATEGORIES))
     recent = "\n".join(
         f"- {x.get('title','')} ({x.get('topic','')})"
-        for x in state.get("history", [])[-80:]
+        for x in state.get("history", [])[-30:]
     ) or "No previous episodes."
     prompt = f"""
 You are the geography researcher and scriptwriter for MapWhy, an English YouTube Shorts channel.
@@ -98,7 +98,7 @@ Avoid topics in this recent history:
 {recent}
 
 Choose a fresh topic from these categories: {category_list}. Vary region/category. This is episode {episode}.
-The script must be 75-115 spoken English words, suitable for about 30-50 seconds.
+The script must be 75-105 spoken English words, suitable for about 30-45 seconds.
 Start with a sharp curiosity hook. Explain one central reason in clear everyday English.
 Do not begin with "Did you know". No generic filler, no fabricated quotes, no fake statistics.
 The title should be concise and curiosity-driven, ideally under 60 characters.
@@ -128,10 +128,9 @@ Return only JSON with this schema:
  "sources": [
    {{"title":"source title","url":"https://...","publisher":"publisher","supports":"specific fact supported"}}
  ],
- "description": "natural YouTube description with the key explanation and source links",
  "tags": ["10-15 relevant English tags"]
 }}
-Do not provide sources from memory. Include at least two real source URLs returned or checked through search.
+Use Google Search grounding to verify the central explanation. Never invent facts or citations; the program will attach the actual grounded source links.
 """
     payload = {
         "contents": [{"parts": [{"text": prompt}]}],
@@ -169,8 +168,7 @@ Do not provide sources from memory. Include at least two real source URLs return
                     last_error = RuntimeError(f"{model} returned 404")
                     continue
                 if response.status_code in (408, 429, 500, 502, 503, 504):
-                    retry_after = response.headers.get("Retry-After")
-                    print(f"Temporary Gemini error {response.status_code} on {model}; moving to fallback.", flush=True)
+                        print(f"Temporary Gemini error {response.status_code} on {model}; moving to fallback.", flush=True)
                     last_error = RuntimeError(f"{model} returned HTTP {response.status_code}: {response.text[:500]}")
                     continue
 
