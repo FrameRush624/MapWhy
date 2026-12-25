@@ -253,7 +253,7 @@ def render_map_image(world, data, index, output):
         )
     ax.scatter([lon], [lat], s=85, c="#ff5a4e", edgecolors="white", linewidths=1.2, zorder=8)
     ax.annotate(data["map_label"][:35], (lon, lat), xytext=(10, 14), textcoords="offset points",
-                color="white", fontsize=8, weight="bold",
+                color="white", fontsize=8, weight="bold", arrowprops=dict(arrowstyle="->", color="#ffb84d", lw=1.8),
                 bbox=dict(boxstyle="round,pad=0.35", fc="#102b40", ec="#ffb84d", alpha=0.95))
     ax.set_xlim(x0, x1)
     ax.set_ylim(y0, y1)
@@ -353,7 +353,7 @@ def create_video(data, frames):
     run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(concat),
          "-i", str(audio), "-i", str(music), "-filter_complex",
          "[2:a]volume=0.22[m];[1:a][m]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5[a]",
-         "-vf", f"subtitles={srt}:force_style='FontName=DejaVu Sans,FontSize=17,PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,BorderStyle=1,Outline=3,Shadow=1,Alignment=2,MarginV=250'",
+         "-vf", f"subtitles={srt}:force_style='FontName=DejaVu Sans,FontSize=52,PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,BorderStyle=1,Outline=3,Shadow=1,Alignment=2,MarginV=250'",
          "-map", "0:v", "-map", "[a]", "-c:v", "libx264", "-preset", "veryfast", "-crf", "22",
          "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-t", f"{duration:.2f}",
          "-movflags", "+faststart", str(output)])
