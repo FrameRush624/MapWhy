@@ -128,7 +128,7 @@ Do not provide sources from memory. Include at least two real source URLs return
     payload = {
         "contents": [{"parts": [{"text": prompt}]}],
         "tools": [{"googleSearch": {}}],
-        "generationConfig": {"temperature": 0.55, "responseMimeType": "application/json"}
+        "generationConfig": {"temperature": 0.55}
     }
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent"
     response = SESSION.post(url, params={"key": GEMINI_KEY}, json=payload, timeout=180)
