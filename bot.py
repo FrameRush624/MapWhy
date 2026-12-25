@@ -25,7 +25,7 @@ MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash")
 UPLOAD = os.environ.get("UPLOAD", "0").strip() == "1"
 VOICE = os.environ.get("VOICE", "en-US-GuyNeural")
 WIDTH, HEIGHT = 1080, 1920
-GEOJSON_URL = "https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson"
+GEOJSON_URL = "https://raw.githubusercontent.com/datasets/geo-countries/main/data/countries.geojson"
 SESSION = requests.Session()
 SESSION.headers.update({"User-Agent": "MapWhy-Shorts/1.0 (educational geography channel)"})
 
@@ -202,7 +202,7 @@ def build_description(data):
     ]
     for source in data["sources"]:
         lines.append(f"- {source.get('title','Source')} ({source.get('publisher','')}) — {source['url']}")
-    lines += ["", "#MapWhy #Geography #Shorts"]
+    lines += ["", "Map boundary data: Natural Earth via datasets/geo-countries (public-domain geometry).", "https://github.com/datasets/geo-countries", "", "#MapWhy #Geography #Shorts"]
     return "\n".join(x for x in lines if x is not None)[:4900]
 
 
