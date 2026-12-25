@@ -17,33 +17,30 @@ jobs:
   make-short:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    env:
+      UPLOAD: "0"
+      PYTHONUNBUFFERED: "1"
     steps:
       - name: Checkout MapWhy
         uses: actions/checkout@v5
-
       - name: Set up Python
         uses: actions/setup-python@v6
         with:
           python-version: "3.12"
           cache: pip
-
       - name: Install system tools
         run: |
           sudo apt-get update -y
           sudo apt-get install -y ffmpeg fonts-dejavu-core
           python -m pip install --upgrade pip
           pip install -r requirements.txt
-
       - name: Generate one English geography Short
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
-          UPLOAD: "0"
-          PYTHONUNBUFFERED: "1"
         run: python bot.py
-
       - name: Upload rendered video artifact
         uses: actions/upload-artifact@v4
         with:
@@ -51,17 +48,9 @@ jobs:
           path: work/final.mp4
           if-no-files-found: error
           retention-days: 7
-
-      - name: Publish and save state
-        if: env.UPLOAD == '1'
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
-          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
-          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
-          UPLOAD: "1"
+      - name: Save topic history
+        if: ${{ env.UPLOAD == '1' }}
         run: |
-          python bot.py
           git config user.name "mapwhy-bot"
           git config user.email "mapwhy-bot@users.noreply.github.com"
           git add state.json
