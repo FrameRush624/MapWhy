@@ -168,7 +168,7 @@ Use Google Search grounding to verify the central explanation. Never invent fact
                     last_error = RuntimeError(f"{model} returned 404")
                     continue
                 if response.status_code in (408, 429, 500, 502, 503, 504):
-                        print(f"Temporary Gemini error {response.status_code} on {model}; moving to fallback.", flush=True)
+                    print(f"Temporary Gemini error {response.status_code} on {model}; moving to fallback.", flush=True)
                     last_error = RuntimeError(f"{model} returned HTTP {response.status_code}: {response.text[:500]}")
                     continue
 
