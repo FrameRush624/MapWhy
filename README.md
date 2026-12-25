@@ -28,11 +28,11 @@ Never commit API keys or OAuth tokens to this repository.
 
 ## First-run safety
 
-The workflow defaults to `UPLOAD=0`. Run it manually once to generate and inspect a video artifact. After confirming the result, change the workflow's `UPLOAD` environment value to `1` to enable automatic publishing.
+Scheduled runs publish automatically after the required GitHub Secrets are configured. A manual run defaults to render-only; choose the workflow input `upload=true` only when you intentionally want that test published.
 
 ## Important YouTube quota note
 
-The YouTube Data API commonly allocates 10,000 quota units per day by default, and a video upload can consume 1,600 units. Eight API uploads can therefore exceed the default daily quota. The channel's API project may need an approved quota increase or another upload arrangement before all 8 uploads can succeed every day.
+Current YouTube Data API documentation lists a separate Video Uploads quota bucket with a default allowance of 100 uploads per day. Eight uploads per day are within that project-level default. YouTube also applies a separate channel-level upload limit that can vary by channel and region. See the official [videos.insert quota details](https://developers.google.com/youtube/data/reference/rest/v3/videos/insert) and [quota calculator](https://developers.google.com/youtube/data/determine_quota_cost).
 
 ## Local run
 
