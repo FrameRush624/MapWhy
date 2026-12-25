@@ -1,0 +1,24 @@
+{
+  "channel_name": "MapWhy",
+  "language": "English",
+  "format": "YouTube Shorts only",
+  "daily_uploads": 8,
+  "target_duration_seconds": [25, 55],
+  "principles": [
+    "Every video answers one specific why/how geography question.",
+    "Use verifiable facts and cite sources in the YouTube description.",
+    "Never invent historical causes, border explanations, dates, or measurements.",
+    "Show the real location on an animated map with a world-to-region zoom.",
+    "Avoid repeating previous topics and vary geographic regions and categories."
+  ],
+  "categories": [
+    "unusual country shapes and borders",
+    "enclaves, exclaves and strange boundaries",
+    "remote and uninhabited places",
+    "cities in deserts, mountains and extreme environments",
+    "unusual roads, rivers, lakes and landforms",
+    "disputed territories and place names",
+    "geographic anomalies and isolated settlements",
+    "why places are located where they are"
+  ]
+}
