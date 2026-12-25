@@ -110,7 +110,7 @@ Return only JSON with this schema:
  "topic": "specific factual question",
  "category": "one category from the channel categories",
  "title": "short English title",
- "script": "75-115 word narration",
+ "script": "75-105 word narration",
  "summary": "one sentence factual summary",
  "place_name": "specific focal place",
  "country_name": "country or region name",
@@ -124,9 +124,6 @@ Return only JSON with this schema:
    {{"caption":"short phrase","zoom":2.0}},
    {{"caption":"short phrase","zoom":2.8}},
    {{"caption":"short phrase","zoom":1.8}}
- ],
- "sources": [
-   {{"title":"source title","url":"https://...","publisher":"publisher","supports":"specific fact supported"}}
  ],
  "tags": ["10-15 relevant English tags"]
 }}
