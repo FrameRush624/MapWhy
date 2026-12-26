@@ -1,13 +1,11 @@
 name: MapWhy - 8 Daily Shorts
 
 on:
-  schedule:
-    # Eight independent runs per day, every three hours (UTC).
-    - cron: "0 0,3,6,9,12,15,18,21 * * *"
+  # Automatic schedule paused. Re-enable by restoring the schedule block.
   workflow_dispatch:
     inputs:
       upload:
-        description: "Publish this manual test to YouTube (scheduled runs publish automatically)"
+        description: "Publish this manual test to YouTube"
         required: false
         type: boolean
         default: false
@@ -24,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
-      UPLOAD: ${{ github.event_name == 'schedule' && '1' || (inputs.upload == true && '1' || '0') }}
+      UPLOAD: ${{ inputs.upload == true && '1' || '0' }}
       PYTHONUNBUFFERED: "1"
     steps:
       - name: Checkout MapWhy
