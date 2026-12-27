@@ -1,5 +1,16 @@
 {
-  "episode": 0,
-  "history": [],
-  "used_topics": []
+  "episode": 1,
+  "history": [
+    {
+      "episode": 1,
+      "video_id": "tZYqOSCVm9E",
+      "title": "The Village Split Between Two Countries",
+      "topic": "Why does Baarle have 30 Belgian and Dutch enclaves?",
+      "category": "enclaves and strange borders",
+      "published_at": "2026-12-27T01:15:50.407834+00:00"
+    }
+  ],
+  "used_topics": [
+    "Why does Baarle have 30 Belgian and Dutch enclaves?"
+  ]
 }
