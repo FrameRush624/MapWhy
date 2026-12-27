@@ -431,8 +431,9 @@ def find_country(world, name):
 
 def render_map_image(world, data, index, output):
     lat, lon = data["latitude"], data["longitude"]
-    zooms = [0.75, 1.0, 1.4, 1.9, 1.25]
-    zoom = data["zoom_degrees"] / zooms[index]
+    scene_zoom = float(data["scenes"][index].get("zoom", [0.75, 1.0, 1.4, 1.9, 1.25][index]))
+    scene_zoom = max(0.5, min(5.0, scene_zoom))
+    zoom = data["zoom_degrees"] / scene_zoom
     aspect = WIDTH / HEIGHT
     half_h = zoom
     half_w = half_h * aspect
