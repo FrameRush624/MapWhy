@@ -209,150 +209,29 @@ Use Google Search grounding to verify the central explanation. Never invent fact
 
 
 def research_story_fallback(state, episode):
-    """Free, non-generative fallback: build a cautious script from Wikipedia's
-    public API and the article's cited external references when Gemini is down."""
+    """Offline fallback: use locally bundled, pre-researched scripts and citations.
+    No Gemini, Wikipedia, Wikidata or other research API is required."""
+    pool_path = ROOT / "content" / "fallback_topics.json"
+    if not pool_path.exists():
+        raise RuntimeError("Offline fallback topic pool is missing")
+    pool = json.loads(pool_path.read_text(encoding="utf-8"))
     used = {
         re.sub(r"[^a-z0-9 ]", "", str(x).lower()).strip()
         for x in state.get("used_topics", [])[-500:]
     }
-    strategy = json.loads(STRATEGY_FILE.read_text(encoding="utf-8"))
-    categories = strategy.get("categories", CATEGORIES)
-    queries = [
-        "geography " + categories[(episode + i) % len(categories)]
-        for i in range(len(categories))
+    available = [
+        item for item in pool
+        if re.sub(r"[^a-z0-9 ]", "", item.get("topic", "").lower()).strip() not in used
     ]
-    headers = {"User-Agent": "MapWhy/1.0 (educational geography project)"}
-    last_error = None
-    for query in queries:
-        try:
-            search = SESSION.get(
-                "https://en.wikipedia.org/w/api.php",
-                params={"action":"query","list":"search","srsearch":query,
-                        "format":"json","srlimit":8},
-                headers=headers, timeout=30
-            )
-            search.raise_for_status()
-            hits = search.json().get("query", {}).get("search", [])
-            for hit in hits:
-                title = hit.get("title", "").strip()
-                key = re.sub(r"[^a-z0-9 ]", "", title.lower()).strip()
-                if not title or key in used:
-                    continue
-                page = SESSION.get(
-                    "https://en.wikipedia.org/w/api.php",
-                    params={"action":"query","prop":"extracts|info","exintro":1,
-                            "explaintext":1,"inprop":"url","titles":title,"format":"json"},
-                    headers=headers, timeout=30
-                )
-                page.raise_for_status()
-                pages = page.json().get("query", {}).get("pages", {})
-                article = next(iter(pages.values()), {})
-                extract = re.sub(r"\\s+", " ", article.get("extract", "")).strip()
-                sentences = re.split(r"(?<=[.!?])\\s+", extract)
-                sentences = [x for x in sentences if len(x.split()) >= 6]
-                if len(sentences) < 2:
-                    continue
-                # Only use facts explicitly present in the public article extract.
-                factual = " ".join(sentences[:4])
-                if len(factual.split()) < 35:
-                    continue
-                summary = factual[:900]
-                script = (
-                    f"Why is {title} so unusual? "
-                    + " ".join(sentences[:4])
-                    + " The details matter because geography is shaped by history, "
-                    "landforms and human decisions. Follow the facts on the map, "
-                    "and see how this place fits into the wider region."
-                )
-                words = script.split()
-                if len(words) < 65:
-                    script += " Its location makes more sense when you look beyond the map label and examine the surrounding region."
-                script = " ".join(script.split()[:105])
-                # Retrieve actual external links cited by the article.
-                refs = SESSION.get(
-                    "https://en.wikipedia.org/w/api.php",
-                    params={"action":"parse","page":title,"prop":"externallinks","format":"json"},
-                    headers=headers, timeout=30
-                )
-                refs.raise_for_status()
-                external = refs.json().get("parse", {}).get("externallinks", [])
-                sources = [{
-                    "title": title + " — Wikipedia article",
-                    "url": article.get("fullurl") or "https://en.wikipedia.org/wiki/" + title.replace(" ", "_"),
-                    "publisher": "Wikipedia",
-                    "supports": "Fallback source; article extract used to construct this cautious script."
-                }]
-                for uri in external:
-                    if uri.startswith("https://") and "wikipedia.org" not in uri and len(sources) < 5:
-                        sources.append({
-                            "title": "External reference cited by the article",
-                            "url": uri,
-                            "publisher": urlparse(uri).netloc,
-                            "supports": "Listed in the article's external references; verify relevance before publication."
-                        })
-                if len(sources) < 2:
-                    continue
-                # Obtain approximate coordinates from Wikidata; if unavailable, skip rather than invent.
-                coords = SESSION.get(
-                    "https://www.wikidata.org/w/api.php",
-                    params={"action":"wbsearchentities","search":title,"language":"en","format":"json","limit":1},
-                    headers=headers, timeout=30
-                )
-                coords.raise_for_status()
-                entities = coords.json().get("search", [])
-                if not entities:
-                    continue
-                entity_id = entities[0]["id"]
-                entity = SESSION.get(
-                    f"https://www.wikidata.org/wiki/Special:EntityData/{entity_id}.json",
-                    headers=headers, timeout=30
-                )
-                entity.raise_for_status()
-                claims = entity.json().get("entities", {}).get(entity_id, {}).get("claims", {})
-                coord_claim = claims.get("P625", [])
-                if not coord_claim:
-                    continue
-                value = coord_claim[0]["mainsnak"]["datavalue"]["value"]
-                lat, lon = float(value["latitude"]), float(value["longitude"])
-                country = "the region"
-                country_claim = claims.get("P17", [])
-                if country_claim:
-                    country_id = country_claim[0]["mainsnak"]["datavalue"]["value"]["id"]
-                    country_data = SESSION.get(
-                        f"https://www.wikidata.org/wiki/Special:EntityData/{country_id}.json",
-                        headers=headers, timeout=30
-                    ).json()
-                    country = country_data.get("entities", {}).get(country_id, {}).get("labels", {}).get("en", {}).get("value", country)
-                data = {
-                    "topic": title,
-                    "category": categories[episode % len(categories)],
-                    "title": ("Why Is " + title + " So Unusual?")[:60],
-                    "script": script,
-                    "summary": summary,
-                    "place_name": title,
-                    "country_name": country,
-                    "latitude": lat,
-                    "longitude": lon,
-                    "zoom_degrees": 8.0,
-                    "map_label": title[:30],
-                    "scenes": [
-                        {"caption": "Find it on the map", "zoom": 1.0},
-                        {"caption": "Look closer", "zoom": 1.4},
-                        {"caption": "Geographic context", "zoom": 2.0},
-                        {"caption": "The surrounding region", "zoom": 2.8},
-                        {"caption": "The bigger picture", "zoom": 1.8}
-                    ],
-                    "tags": ["geography", "maps", "world geography", "MapWhy", "geography facts"],
-                    "sources": sources,
-                    "fallback_mode": "Wikipedia + Wikidata; no generative model used"
-                }
-                validate_story(data, state)
-                print("Gemini unavailable: generated a cautious non-AI fallback from Wikipedia/Wikidata public data.", flush=True)
-                return data
-        except Exception as exc:
-            last_error = exc
-            print(f"Free research fallback skipped candidate: {type(exc).__name__}: {exc}", flush=True)
-    raise RuntimeError(f"Gemini failed and no adequately sourced free fallback topic was found: {last_error}")
+    if not available:
+        raise RuntimeError("Offline fallback pool is exhausted; add more researched topics")
+    # Rotate deterministically, without external calls or repeated topics.
+    data = dict(available[(episode - 1) % len(available)])
+    data["fallback_mode"] = "offline researched topic pool; no generative or research API used"
+    validate_story(data, state)
+    print(f"Gemini unavailable: using offline researched fallback topic: {data['topic']}", flush=True)
+    return data
+
 
 def validate_story(data, state):
     required = ["topic", "title", "script", "place_name", "country_name", "map_label", "sources", "scenes"]
