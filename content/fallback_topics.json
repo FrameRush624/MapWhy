@@ -1,0 +1,234 @@
+[
+  {
+    "topic": "Why does Baarle have 30 Belgian and Dutch enclaves?",
+    "category": "enclaves and strange borders",
+    "title": "The Village Split Between Two Countries",
+    "script": "This village is divided between Belgium and the Netherlands. Baarle contains thirty separate enclaves, pieces of one country surrounded by the other. Twenty-two belong to Belgium, while eight belong to the Netherlands. Some Dutch pieces even sit inside Belgian enclaves. The borders cross streets, gardens and buildings, turning an ordinary walk into repeated international crossings. The puzzle comes from old territorial agreements that survived as modern borders. Look closely, and one village becomes a map within a map.",
+    "summary": "Baarle is a cross-border enclave complex with thirty Belgian and Dutch enclaves, including counter-enclaves.",
+    "place_name": "Baarle-Hertog and Baarle-Nassau",
+    "country_name": "Belgium",
+    "latitude": 51.4408,
+    "longitude": 4.9297,
+    "zoom_degrees": 2.8,
+    "map_label": "Baarle enclaves",
+    "tags": [
+      "Baarle",
+      "Belgium",
+      "Netherlands",
+      "enclaves",
+      "borders",
+      "geography",
+      "MapWhy"
+    ],
+    "scenes": [
+      {
+        "caption": "A village between two countries",
+        "zoom": 0.75
+      },
+      {
+        "caption": "Belgian and Dutch territory",
+        "zoom": 1
+      },
+      {
+        "caption": "Thirty separate enclaves",
+        "zoom": 1.4
+      },
+      {
+        "caption": "Counter-enclaves inside enclaves",
+        "zoom": 1.9
+      },
+      {
+        "caption": "Borders cross everyday streets",
+        "zoom": 1.25
+      }
+    ],
+    "sources": [
+      {
+        "title": "Visit Baarle — 30 enclaves",
+        "url": "https://en.visitbaarle.com/locaties/enclaves-5e43f39e38374665355357fe",
+        "publisher": "Visit Baarle",
+        "supports": "Enclave count and arrangement."
+      },
+      {
+        "title": "Municipality of Baarle-Hertog — 30 enclaves",
+        "url": "https://www.baarle-hertog.be/30-enclaves",
+        "publisher": "Municipality of Baarle-Hertog",
+        "supports": "Official municipal description."
+      }
+    ]
+  },
+  {
+    "topic": "Why is Point Roberts part of the United States but cut off by Canada?",
+    "category": "enclaves and strange borders",
+    "title": "The U.S. Town You Reach Through Canada",
+    "script": "This piece of the United States is cut off by Canada. Point Roberts sits at the tip of a peninsula south of Vancouver, but the land connecting it to mainland Washington lies across the Canadian border. Driving there from the rest of Washington means crossing the international boundary twice. The strange shape follows the 49th parallel, chosen as part of the U.S.-Canada boundary in the nineteenth century. A line on a map turned a small American community into a road-access exclave.",
+    "summary": "Point Roberts is a U.S. exclave on the Tsawwassen Peninsula, separated from mainland Washington by British Columbia.",
+    "place_name": "Point Roberts, Washington",
+    "country_name": "United States",
+    "latitude": 48.9917,
+    "longitude": -123.0674,
+    "zoom_degrees": 2.2,
+    "map_label": "Point Roberts",
+    "tags": [
+      "Point Roberts",
+      "Washington",
+      "Canada",
+      "exclave",
+      "49th parallel",
+      "geography",
+      "MapWhy"
+    ],
+    "scenes": [
+      {
+        "caption": "Northwest coast of North America",
+        "zoom": 0.75
+      },
+      {
+        "caption": "Washington and British Columbia",
+        "zoom": 1
+      },
+      {
+        "caption": "Point Roberts peninsula",
+        "zoom": 1.4
+      },
+      {
+        "caption": "The 49th parallel boundary",
+        "zoom": 1.9
+      },
+      {
+        "caption": "The road crosses Canada",
+        "zoom": 1.25
+      }
+    ],
+    "sources": [
+      {
+        "title": "NASA Earth Observatory — Point Roberts",
+        "url": "https://science.nasa.gov/earth/earth-observatory/point-roberts-148367/",
+        "publisher": "NASA",
+        "supports": "Exclave geography and two border crossings."
+      },
+      {
+        "title": "Whatcom County — Point Roberts Drainage Study",
+        "url": "https://www.whatcomcounty.us/DocumentCenter/View/98679/Point-Roberts-Drainage-Study-Report-Stamped-Certified-2025-0527",
+        "publisher": "Whatcom County",
+        "supports": "No direct land access to other parts of the United States."
+      }
+    ]
+  },
+  {
+    "topic": "Why is The Gambia shaped like a narrow strip inside Senegal?",
+    "category": "unusual country shapes",
+    "title": "The Country Following One River",
+    "script": "The Gambia is a country shaped around a river. It stretches inland from the Atlantic, following the Gambia River, while Senegal surrounds it on almost every other side. The country is roughly three hundred and twenty kilometres long, yet only about fifty kilometres wide at its broadest. That unusual outline reflects the river's importance and the colonial-era boundaries drawn along it. Instead of a compact block on the map, The Gambia became a long corridor leading inland from the coast.",
+    "summary": "The Gambia follows the Gambia River inland and is surrounded by Senegal except for its Atlantic coastline.",
+    "place_name": "The Gambia River and The Gambia",
+    "country_name": "The Gambia",
+    "latitude": 13.4549,
+    "longitude": -16.579,
+    "zoom_degrees": 8,
+    "map_label": "The Gambia",
+    "tags": [
+      "The Gambia",
+      "Senegal",
+      "Gambia River",
+      "Africa",
+      "country shapes",
+      "geography",
+      "MapWhy"
+    ],
+    "scenes": [
+      {
+        "caption": "West Africa on the Atlantic",
+        "zoom": 0.75
+      },
+      {
+        "caption": "Senegal surrounds The Gambia",
+        "zoom": 1
+      },
+      {
+        "caption": "The river corridor",
+        "zoom": 1.4
+      },
+      {
+        "caption": "The narrow inland shape",
+        "zoom": 1.9
+      },
+      {
+        "caption": "Atlantic coast to the interior",
+        "zoom": 1.25
+      }
+    ],
+    "sources": [
+      {
+        "title": "Government of The Gambia — About The Gambia",
+        "url": "https://gambia.gov.gm/about/",
+        "publisher": "Government of The Gambia",
+        "supports": "Country shape, river alignment, length and width."
+      },
+      {
+        "title": "NASA Earth Observatory — The Gambia",
+        "url": "https://science.nasa.gov/earth/earth-observatory/the-gambia-147335/",
+        "publisher": "NASA",
+        "supports": "River-following shape and Senegal borders."
+      }
+    ]
+  },
+  {
+    "topic": "Why is Lesotho completely surrounded by South Africa?",
+    "category": "enclaves and strange borders",
+    "title": "A Country Inside Another Country",
+    "script": "Lesotho is a country completely surrounded by South Africa. Unlike an ordinary region, it is an independent kingdom with its own borders and government. Its position in the highlands of southern Africa helped preserve a distinct political territory through the colonial period. The mountains also shape daily life: Lesotho is the only independent country whose entire territory lies above one thousand metres. On the map it looks enclosed, but politically it stands on its own.",
+    "summary": "Lesotho is an independent state entirely enclosed by South Africa and located wholly above 1,000 metres.",
+    "place_name": "Lesotho",
+    "country_name": "Lesotho",
+    "latitude": -29.6099,
+    "longitude": 28.2336,
+    "zoom_degrees": 8,
+    "map_label": "Lesotho",
+    "tags": [
+      "Lesotho",
+      "South Africa",
+      "enclave country",
+      "Africa",
+      "mountains",
+      "geography",
+      "MapWhy"
+    ],
+    "scenes": [
+      {
+        "caption": "Southern Africa",
+        "zoom": 0.75
+      },
+      {
+        "caption": "South Africa around Lesotho",
+        "zoom": 1
+      },
+      {
+        "caption": "The Kingdom of Lesotho",
+        "zoom": 1.4
+      },
+      {
+        "caption": "High mountain terrain",
+        "zoom": 1.9
+      },
+      {
+        "caption": "An independent country enclosed",
+        "zoom": 1.25
+      }
+    ],
+    "sources": [
+      {
+        "title": "Central Bank of Lesotho — About the Kingdom",
+        "url": "https://centralbank.org.ls/about-the-kingdom-of-lesotho/",
+        "publisher": "Central Bank of Lesotho",
+        "supports": "Independent state surrounded by South Africa and elevation."
+      },
+      {
+        "title": "United Nations — Lesotho Common Core Document",
+        "url": "https://digitallibrary.un.org/record/4049167/files/HRI_CORE_LSO_2023-EN.pdf",
+        "publisher": "United Nations",
+        "supports": "Lesotho is completely surrounded by South Africa."
+      }
+    ]
+  }
+]
